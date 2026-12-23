@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>Frameflow · 本地视频工作台</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Frameflow 首页">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+          <span>frameflow<small>VIDEO WORKBENCH</small></span>
+        </a>
+        <div class="nav-label">工作区</div>
+        <a class="nav-item active" href="#workspace"><span class="nav-icon">▦</span>工作台</a>
+        <a class="nav-item" href="#tasks"><span class="nav-icon">◷</span>任务队列<span class="nav-count" id="task-count">0</span></a>
+        <div class="sidebar-bottom">
+          <div class="local-card"><span class="local-dot"></span><div><b>本机运行</b><small>素材与记录保存在本地</small></div></div>
+          <div class="version">FRAMEFLOW <span>v0.1.0</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="workspace">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>工作区</span><b>/</b><strong>视频工作台</strong></div>
+          <div class="topbar-right"><span class="server-status" id="server-status"><i></i>正在连接本地服务</span><button class="icon-button" id="refresh" title="刷新任务">↻</button></div>
+        </header>
+
+        <div class="section-heading"><h2>视频素材</h2></div>
+
+        <section class="workflow-grid">
+          <article class="panel parser-panel">
+            <div class="panel-head"><div class="panel-symbol symbol-violet">↗</div><div><span class="panel-kicker">LINK INGEST</span><h3>从链接获取视频</h3></div><span class="optional-tag">抖音公开作品</span></div>
+            <form id="resolve-form">
+              <label class="field-label" for="video-link">分享链接或完整文案</label>
+              <textarea id="video-link" rows="4" placeholder="粘贴抖音分享文案或 https://v.douyin.com/…" required></textarea>
+              <label class="check-row"><input id="resolve-rights" type="checkbox" required /><span>我拥有该视频或已获授权处理该视频。</span></label>
+              <button class="button button-dark full-button" type="submit">解析并获取视频 <span>↓</span></button>
+            </form>
+            <div id="resolve-result" class="resolve-result hidden" role="status"></div>
+          </article>
+
+          <article class="panel import-panel">
+            <div class="panel-head"><div class="panel-symbol symbol-green">↓</div><div><span class="panel-kicker">LOCAL IMPORT</span><h3>导入本地视频</h3></div><span class="local-tag"><i></i>素材留在本机</span></div>
+            <form id="import-form">
+              <label class="drop-zone" id="drop-zone" for="video-file">
+                <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/x-m4v,video/x-matroska,video/webm,video/x-msvideo,.mp4,.mov,.m4v,.mkv,.webm,.avi" required />
+                <span class="upload-icon">↑</span><span class="drop-title">拖放视频到这里，或 <u>浏览文件</u></span><span class="drop-meta" id="file-meta">MP4 · MOV · MKV · WEBM · 最大 2 GB</span>
+              </label>
+              <div class="import-fields">
+                <div><label class="field-label" for="import-title">作品标题</label><input id="import-title" type="text" maxlength="120" placeholder="给这条内容起个标题" /></div>
+                <div><label class="field-label" for="import-tags">话题 <small>逗号或 # 分隔</small></label><input id="import-tags" type="text" placeholder="#大学生活 #校园" /></div>
+                <div class="full-field"><label class="field-label" for="import-description">发布简介 <small>可选</small></label><textarea id="import-description" rows="2" placeholder="添加发布时使用的简介…"></textarea></div>
+              </div>
+              <label class="check-row"><input id="import-rights" type="checkbox" required /><span>我拥有该素材或已获授权，可对它进行分析、编辑和发布。</span></label>
+              <button class="button button-green full-button" type="submit">导入并创建工作任务 <span>→</span></button>
+            </form>
+          </article>
+        </section>
+
+        <section class="task-section" id="tasks">
+          <div class="section-heading task-heading">
+            <div><div class="eyebrow">RECENT ACTIVITY</div><h2>任务队列 <span id="task-total">0</span></h2></div>
+            <div class="task-tools"><span class="sync-label"><i></i>自动同步</span><button class="text-button" id="refresh-tasks">刷新列表 ↻</button></div>
+          </div>
+          <div id="tasks-list" class="tasks-list"><div class="empty-state"><span class="empty-icon">◌</span><h3>这里还没有任务</h3><p>导入一段你有权使用的视频，开始本地处理。</p></div></div>
+        </section>
+
+        <footer class="footer"><span>FRAMEFLOW <b>LOCAL VIDEO WORKBENCH</b></span><span>只处理你拥有或获授权的素材 · 遵守平台规则与创作声明要求</span></footer>
+      </main>
+    </div>
+    <dialog id="cover-editor" aria-labelledby="cover-heading">
+      <div class="editor-heading"><h2 id="cover-heading">制作封面</h2><button class="icon-button" type="button" data-close aria-label="关闭">×</button></div>
+      <p class="subtle" id="cover-title"></p>
+      <div class="cover-layout">
+        <div class="cover-player">
+          <video controls playsinline preload="metadata" aria-label="预览打包视频"></video>
+          <div class="seek-row">
+            <button type="button" class="mini-button" data-step="-1" aria-label="上一帧">−1 帧</button>
+            <label><input type="number" min="0" step="0.001" value="0" aria-label="定位秒数"> 秒</label>
+            <button type="button" class="mini-button" data-seek>定位</button>
+            <button type="button" class="mini-button" data-step="1" aria-label="下一帧">+1 帧</button>
+          </div>
+          <p class="subtle" id="frame-tip">暂停在喜欢的画面，截取两种比例，或在右侧分别选择图片。</p>
+          <button type="button" class="mini-button primary" data-grab="both">用当前帧生成两张</button>
+        </div>
+        <div class="editor-slots"></div>
+      </div>
+      <div class="editor-foot">
+        <span role="status" class="subtle" id="editor-status"></span>
+        <button class="mini-button" type="button" data-close>取消</button>
+        <button type="button" class="mini-button primary" id="save-covers" disabled>保存封面</button>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status"></div>
+    <script src="/assets/covers.js" defer></script>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

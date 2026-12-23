@@ -1,0 +1,69 @@
+name: Build release packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            host: x86_64-pc-windows-msvc
+          - os: ubuntu-22.04
+            platform: linux-x64
+            host: x86_64-unknown-linux-gnu
+          - os: macos-15
+            platform: macos-arm64
+            host: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build binaries
+        shell: bash
+        run: |
+          rustc -vV | tr -d '\r' | grep -Fx "host: ${{ matrix.host }}"
+          cargo build --release --locked --bins
+      - name: Package and test extracted binaries
+        shell: bash
+        run: |
+          version=$(./target/release/frameflow --version | cut -d ' ' -f 2 | tr -d '\r')
+          folder="Frameflow-v$version-${{ matrix.platform }}"
+          mkdir "$folder" dist smoke
+          cp README.md LICENSE .env.example "$folder/"
+          ext=""
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            ext=".exe"
+          fi
+          for bin in video-workbench frameflow frameflow-mcp; do
+            cp "target/release/$bin$ext" "$folder/"
+          done
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            7z a -tzip "dist/$folder.zip" "$folder"
+            7z x "dist/$folder.zip" -osmoke
+          else
+            tar -czf "dist/$folder.tar.gz" "$folder"
+            tar -xzf "dist/$folder.tar.gz" -C smoke
+          fi
+          cd "smoke/$folder"
+          ./video-workbench &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8787/ -o index.html
+          grep -q Frameflow index.html
+          ./frameflow health | grep -q '"status": "ok"'
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize"}' | ./frameflow-mcp | grep -q serverInfo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0

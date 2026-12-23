@@ -2,6 +2,15 @@
 
 Frameflow 是由 Freedy-FA 独立开发的原创视频工作台，采用 Rust 编写，在本机运行。它保存本地素材和任务，在本机分析镜头、生成常用画幅，并导出供人工检查和上传的发布素材包。
 
+## 下载与启动
+
+[下载适用于 Windows、Linux 或 macOS 的预编译包](https://github.com/Freedy-FA/video-workbench/releases/latest)。解压到可写目录，视频分析和渲染需要另行安装带有 `ffprobe` 和 `libx264` 的 FFmpeg。
+
+- Windows x64 用户解压 ZIP 后双击 `video-workbench.exe`。
+- Linux x64 和 Apple 芯片 Mac 用户解压对应的 `.tar.gz`，进入解压目录，在终端运行 `./video-workbench`。
+
+保持终端窗口打开，在浏览器访问 <http://127.0.0.1:8787>。任务和文件默认保存在运行目录的 `data` 下。升级前请保留这个目录。包内也包含命令行工具 `frameflow` 和 MCP 服务 `frameflow-mcp`。
+
 ## 反馈与贡献
 
 - [提建议或报告问题](https://github.com/Freedy-FA/video-workbench/issues/new/choose)。欢迎分享你在剪辑、选封面或打包时遇到的具体问题，以及希望怎样改进。报告故障时请附上系统版本、复现步骤和去掉个人信息的报错内容。
@@ -19,7 +28,7 @@ Frameflow 是由 Freedy-FA 独立开发的原创视频工作台，采用 Rust �
 
 当前没有本地多平台解析下载器、换脸/配音/改写模型或平台自动发布功能。发布素材包不会向平台提交视频。仅支持抖音公开作品的链接，其他平台的链接会在本机被拒绝。
 
-## 运行
+## 从源码运行
 
 需要 Rust stable 与 FFmpeg（包含 `ffprobe`）。Windows 还需 Visual Studio Build Tools 的 C++ 桌面开发组件，以提供 MSVC linker。
 
